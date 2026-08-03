@@ -5,7 +5,10 @@
 # is unaffected and stays as it is.
 
 # --- Frontend build: never reaches the final image, Node stays here ---
-FROM node:22-alpine AS web-builder
+# Pinned to BUILDPLATFORM: the output is platform-independent JavaScript, so
+# there is nothing to gain from running npm and vite under QEMU during the
+# arm64 leg of a multi-arch build — only a large amount of emulated CPU time.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS web-builder
 
 WORKDIR /web
 # Manifests first, so the npm layer survives changes to application code.
